@@ -5,6 +5,7 @@
 #include "marlin_client.hpp"
 #include <common/sys.hpp>
 #include <option/has_15gt_belts.h>
+#include <option/has_15gt_belts_per_axis.h>
 #include <option/has_toolchanger.h>
 #include <option/has_side_fsensor_remap.h>
 #include <option/has_nozzle_cleaner_lite.h>
@@ -246,6 +247,33 @@ void MI_BELTS_15GT::OnChange([[maybe_unused]] size_t old_index) {
 
     if (config_store().set_belts_15gt(belts_15gt_installed)) {
         marlin_client::gcode_printf("M92 X%f Y%f", (double)get_steps_per_unit_x(), (double)get_steps_per_unit_y());
+    }
+}
+#endif
+
+#if HAS_15GT_BELTS_PER_AXIS()
+namespace {
+bool is_belt_15gt_installed(AxisEnum axis) {
+    return (axis == X_AXIS) ? config_store().belt_15gt_installed_x.get() : config_store().belt_15gt_installed_y.get();
+}
+} // namespace
+
+MI_BELT_15GT_AXIS::MI_BELT_15GT_AXIS(AxisEnum axis)
+    : WI_ICON_SWITCH_OFF_ON_t(is_belt_15gt_installed(axis), _((axis == X_AXIS) ? label_x : label_y), nullptr, is_enabled_t::yes, is_hidden_t::no)
+    , axis(axis) {}
+
+void MI_BELT_15GT_AXIS::OnChange([[maybe_unused]] size_t old_index) {
+    const bool belt_15gt_installed = value();
+    if (MsgBoxWarning(_("Changing belt type updates X/Y steps/mm, and resets some calibrations. An incorrect setting causes dimensional errors and homing issues. Continue?"),
+            { Response::Yes, Response::No }, 1)
+        != Response::Yes) {
+        set_value(!belt_15gt_installed); // revert the GUI, keep config store intact
+        return;
+    }
+
+    if (config_store().set_belt_15gt(axis, belt_15gt_installed)) {
+        const float steps_per_unit = (axis == X_AXIS) ? get_steps_per_unit_x() : get_steps_per_unit_y();
+        marlin_client::gcode_printf("M92 %c%f", (axis == X_AXIS) ? 'X' : 'Y', (double)steps_per_unit);
     }
 }
 #endif

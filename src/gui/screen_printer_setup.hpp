@@ -13,6 +13,7 @@
 #include <option/has_expansion_joints_gen_2.h>
 #include <option/has_nozzle_cleaner_lite.h>
 #include <option/has_15gt_belts.h>
+#include <option/has_15gt_belts_per_axis.h>
 
 #include <MItem_menus.hpp>
 #include <option/has_mmu2.h>
@@ -67,6 +68,9 @@ using ScreenBase
 #endif
 #if HAS_15GT_BELTS()
         MI_BELTS_15GT,
+#endif
+#if HAS_15GT_BELTS_PER_AXIS()
+        MI_BELT_15GT_X, MI_BELT_15GT_Y,
 #endif
         MI_DONE>;
 

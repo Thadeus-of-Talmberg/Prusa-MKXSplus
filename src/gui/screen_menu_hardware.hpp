@@ -15,6 +15,7 @@
 #include <option/has_mmu2.h>
 #include <option/has_phase_stepping.h>
 #include <option/has_15gt_belts.h>
+#include <option/has_15gt_belts_per_axis.h>
 #include <option/has_sheet_profiles.h>
 #include <option/has_side_fsensor_remap.h>
 #include <option/has_toolchanger.h>
@@ -66,6 +67,9 @@ using ScreenMenuHardwareBase = BasicScreenMenu<
 #endif
 #if HAS_15GT_BELTS()
     MI_BELTS_15GT,
+#endif
+#if HAS_15GT_BELTS_PER_AXIS()
+    MI_BELT_15GT_X, MI_BELT_15GT_Y,
 #endif
 
 // ================================

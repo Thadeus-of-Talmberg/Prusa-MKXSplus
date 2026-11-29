@@ -12,6 +12,7 @@
 #include <option/has_expansion_joints_gen_2.h>
 #include <option/has_nozzle_cleaner_lite.h>
 #include <option/has_15gt_belts.h>
+#include <option/has_15gt_belts_per_axis.h>
 #include <option/has_switchable_homing_calibration.h>
 #include <common/extended_printer_type.hpp>
 #include <common/printer_variant/printer_variant.hpp>
@@ -19,6 +20,7 @@
 #include <gui/menu_item/menu_item_select_menu.hpp>
 #include <gui/menu_item/menu_item_virtual_submenu.hpp>
 #include <common/hw_check.hpp>
+#include <common/meta_utils.hpp>
 
 class MI_HARDWARE_CHECK : public MenuItemSwitch {
 public:
@@ -179,4 +181,23 @@ public:
 protected:
     virtual void OnChange(size_t old_index) override;
 };
+#endif
+
+#if HAS_15GT_BELTS_PER_AXIS()
+/// Belt type switch of a single axis (X_AXIS or Y_AXIS)
+class MI_BELT_15GT_AXIS : public WI_ICON_SWITCH_OFF_ON_t {
+    static constexpr const char *const label_x = N_("X Belt 1.5GT");
+    static constexpr const char *const label_y = N_("Y Belt 1.5GT");
+
+    const AxisEnum axis;
+
+public:
+    MI_BELT_15GT_AXIS(AxisEnum axis);
+
+protected:
+    virtual void OnChange(size_t old_index) override;
+};
+
+using MI_BELT_15GT_X = WithConstructorArgs<MI_BELT_15GT_AXIS, X_AXIS>;
+using MI_BELT_15GT_Y = WithConstructorArgs<MI_BELT_15GT_AXIS, Y_AXIS>;
 #endif
