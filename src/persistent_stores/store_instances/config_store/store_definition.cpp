@@ -468,6 +468,54 @@ bool CurrentStore::set_belts_15gt(bool installed) {
 }
 #endif
 
+#if HAS_15GT_BELTS_PER_AXIS()
+bool CurrentStore::set_belt_15gt(AxisEnum axis, bool installed) {
+    debug_assert(axis == X_AXIS || axis == Y_AXIS);
+    const bool is_x = (axis == X_AXIS);
+
+    if ((is_x ? belt_15gt_installed_x.get() : belt_15gt_installed_y.get()) == installed) {
+        return false;
+    }
+
+    auto transaction = get_backend().transaction_guard();
+    if (is_x) {
+        belt_15gt_installed_x.set(installed);
+        homing_sens_x.set_to_default();
+        homing_bump_divisor_x.set_to_default();
+    #if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
+        // Clear any manual override so the resolved default follows the belt HW.
+        axis_steps_per_unit_x.set_to_default();
+    #endif
+    } else {
+        belt_15gt_installed_y.set(installed);
+        homing_sens_y.set_to_default();
+        homing_bump_divisor_y.set_to_default();
+    #if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
+        axis_steps_per_unit_y.set_to_default();
+    #endif
+    }
+
+    #if HAS_PRECISE_HOMING()
+    // Samples are taken in motor steps, so the history of the changed axis is no longer valid.
+    precise_homing_sample_history_index.set_to_default(axis);
+    for (uint8_t i = 0; i < precise_homing_axis_sample_count; ++i) {
+        precise_homing_sample_history.set_to_default(axis * precise_homing_axis_sample_count + i);
+    }
+    #endif
+
+    #if HAS_SELFTEST()
+    selftest_result.apply([is_x](SelftestResult &r) {
+        if (is_x) {
+            r.set_xaxis(TestResult::unknown);
+        } else {
+            r.set_yaxis(TestResult::unknown);
+        }
+    });
+    #endif
+    return true;
+}
+#endif
+
 input_shaper::Config CurrentStore::get_input_shaper_config() {
     input_shaper::Config config;
     if (input_shaper_axis_x_enabled.get()) {

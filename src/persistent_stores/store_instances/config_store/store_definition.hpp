@@ -40,6 +40,7 @@
 #include <option/has_selftest.h>
 #include <option/has_phase_stepping.h>
 #include <option/has_15gt_belts.h>
+#include <option/has_15gt_belts_per_axis.h>
 #include <option/has_i2c_expander.h>
 #include <option/has_xbuddy_extension.h>
 #include <option/has_emergency_stop.h>
@@ -770,6 +771,17 @@ struct CurrentStore
     /// Set the belt-type flag and invalidate everything it affects (in one transaction): clears any manual X/Y steps override (so the resolved default follows the belt HW), resets XY homing calibration and belt tuning, and clears the X/Y axis selftest results.
     /// \returns true if the flag changed - the caller must then restart the printer (or reload the X/Y steps/mm) for the change to take effect
     [[nodiscard]] bool set_belts_15gt(bool installed);
+#endif
+
+#if HAS_15GT_BELTS_PER_AXIS()
+    /// Belt type of each axis. The X and Y belts are independent, so they are swapped separately.
+    /// Influences the steps/mm of the axis; default is false (2GT).
+    StoreItem<bool, false, ItemFlag::hw_config, journal::hash("Belt 1.5GT installed X")> belt_15gt_installed_x;
+    StoreItem<bool, false, ItemFlag::hw_config, journal::hash("Belt 1.5GT installed Y")> belt_15gt_installed_y;
+
+    /// Set the belt type of \p axis (X_AXIS or Y_AXIS) and invalidate everything that depends on its steps/mm (in one transaction): clears the manual steps override of the axis, its homing calibration and its axis selftest result.
+    /// \returns true if the flag changed - the caller must then reload the steps/mm of the axis (M92)
+    [[nodiscard]] bool set_belt_15gt(AxisEnum axis, bool installed);
 #endif
 
 #if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
