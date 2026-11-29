@@ -4,6 +4,7 @@
 #include <logging/log.hpp>
 #include <bsod/bsod.h>
 #include <option/has_15gt_belts.h>
+#include <option/has_15gt_belts_per_axis.h>
 
 LOG_COMPONENT_DEF(EEPROM, logging::Severity::info);
 
@@ -300,7 +301,9 @@ extern "C" uint16_t get_microsteps_e() {
 ///@return default signed X steps/mm, depending on the belt/hardware config
 extern "C" float get_default_steps_per_unit_x_signed() {
     constexpr float dir = (DEFAULT_INVERT_X_DIR == true) ? -1.f : 1.f;
-#if HAS_15GT_BELTS()
+#if HAS_15GT_BELTS_PER_AXIS()
+    return dir * (config_store().belt_15gt_installed_x.get() ? AXIS_STEPS_PER_UNIT_15GT_XY : AXIS_STEPS_PER_UNIT_2GT_XY);
+#elif HAS_15GT_BELTS()
     return dir * (config_store().belts_15gt_installed.get() ? AXIS_STEPS_PER_UNIT_15GT_XY : AXIS_STEPS_PER_UNIT_2GT_XY);
 #else
     return dir * DEFAULT_AXIS_STEPS_PER_UNIT_X;
@@ -310,7 +313,9 @@ extern "C" float get_default_steps_per_unit_x_signed() {
 ///@return default signed Y steps/mm, depending on the belt/hardware config
 extern "C" float get_default_steps_per_unit_y_signed() {
     constexpr float dir = (DEFAULT_INVERT_Y_DIR == true) ? -1.f : 1.f;
-#if HAS_15GT_BELTS()
+#if HAS_15GT_BELTS_PER_AXIS()
+    return dir * (config_store().belt_15gt_installed_y.get() ? AXIS_STEPS_PER_UNIT_15GT_XY : AXIS_STEPS_PER_UNIT_2GT_XY);
+#elif HAS_15GT_BELTS()
     return dir * (config_store().belts_15gt_installed.get() ? AXIS_STEPS_PER_UNIT_15GT_XY : AXIS_STEPS_PER_UNIT_2GT_XY);
 #else
     return dir * DEFAULT_AXIS_STEPS_PER_UNIT_Y;
